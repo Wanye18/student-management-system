@@ -7,5 +7,14 @@
     "start_date": "2026-09-04",
     "status": "Applied",
     "marks": {}
+  },
+  {
+    "id": 2,
+    "name": "dominic",
+    "email": "wanye@gmail.com",
+    "course": "Cyber Security",
+    "start_date": "2026-10-17",
+    "status": "Applied",
+    "marks": {}
   }
 ]
