@@ -307,3 +307,88 @@ def main() -> None:
 if __name__=="__main__":
  main()
 
+def search_students(students: list[dict], keyword: str) -> list[dict]:
+    """Return the students whose name contains the keyword, any capitals."""
+    keyword = keyword.lower()
+    return [s for s in students if keyword in s["name"].lower()]
+
+
+def filter_by(students: list[dict], field: str, value: str) -> list[dict]:
+    """Return only the students whose field has this value."""
+    return [student for student in students if student[field] == value]
+
+def merge_sort(students: list[dict], key) -> list[dict]:
+    """Return a new list of the students in order of key, using merge sort."""
+    # Base case: a list of 0 or 1 students is already in order.
+    if len(students) <= 1:
+        return list(students)
+    # Recursive case: sort each half, then merge the two sorted halves.
+    middle = len(students) // 2
+    left = merge_sort(students[:middle], key)
+    right = merge_sort(students[middle:], key)
+    return merge(left, right, key)
+
+
+def merge(left: list[dict], right: list[dict], key) -> list[dict]:
+    """Combine two sorted lists into one sorted list."""
+    merged = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if key(left[i]) <= key(right[j]):
+            merged.append(left[i])
+            i += 1
+        else:
+            merged.append(right[j])
+            j += 1
+    # One list has run out; the rest of the other is already in order.
+    merged.extend(left[i:])
+    merged.extend(right[j:])
+    return merged
+
+def ranking_key(student: dict) -> float:
+    """Return a sort key that puts the highest average first."""
+    mark = average(student["marks"])
+    # Students with no marks go last, below anyone who has a mark.
+    return 1 if mark is None else -mark
+
+
+SORT_KEYS = {
+    "1": ranking_key,
+    "2": lambda student: student["name"].lower(),
+    "3": lambda student: student["start_date"],
+}
+
+def top_students(students: list[dict], how_many: int) -> list[dict]:
+    """Return the students with the highest averages, best first."""
+    with_marks = [s for s in students if s["marks"]]
+    return merge_sort(with_marks, ranking_key)[:how_many]
+
+### Reports code below
+
+def reports(students: list[dict]) -> None:
+    """Search, filter, sort, or show the top three students."""
+    today = date.today()
+    print("1. Search by name  2. Filter by course  3. Filter by status")
+    print("4. Sort            5. Top three students")
+    choice = input("Choose: ").strip()
+    if choice == "1":
+        found = search_students(students, input("Name contains: "))
+        show_students(found, today)
+    elif choice == "2":
+        course = ask("Course: ", parse_choice, COURSES)
+        show_students(filter_by(students, "course", course), today)
+    elif choice == "3":
+        status = ask("Status: ", parse_choice, STATUSES)
+        show_students(filter_by(students, "status", status), today)
+    elif choice == "4":
+        print("Sort by: 1. Average, highest first  2. Name  3. Start date")
+        key = SORT_KEYS.get(input("Choose: ").strip())
+        if key is None:
+            print("  Please choose 1, 2 or 3.")
+            return
+        show_students(merge_sort(students, key), today)
+    elif choice == "5":
+        show_students(top_students(students, 3), today)
+    else:
+        print("  Please choose a number from 1 to 5.")
+

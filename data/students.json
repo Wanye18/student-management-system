@@ -16,5 +16,14 @@
     "start_date": "2026-10-17",
     "status": "Applied",
     "marks": {}
+  },
+  {
+    "id": 3,
+    "name": "Dominic",
+    "email": "wanye@gmail.com",
+    "course": "Cyber Security",
+    "start_date": "2026-10-12",
+    "status": "Enrolled",
+    "marks": {}
   }
 ]
